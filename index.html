@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador · 6 Clientes</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#09090d;color:#e8e8f0;font-family:system-ui,sans-serif;padding:20px 16px 60px;min-height:100vh}
+h1{font-size:20px;font-weight:700;margin-bottom:4px}
+.sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:20px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);transition:all .2s}
+.tab.on{background:#1a1a2e;color:#fff;border-color:rgba(255,255,255,.25)}
+.stats{display:flex;gap:8px;margin-bottom:14px;font-size:11px}
+.stat{background:rgba(255,255,255,.06);padding:3px 10px;border-radius:4px;color:rgba(255,255,255,.4)}
+.stat b{color:#22c55e}
+.btn-all{width:100%;padding:12px;background:rgba(124,106,255,.15);border:1px solid rgba(124,106,255,.3);border-radius:10px;color:#7c6aff;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;transition:all .2s}
+.btn-all:hover{background:rgba(124,106,255,.25)}
+.btn-all:disabled{opacity:.4;cursor:not-allowed}
+.prog{margin-bottom:16px;display:none}
+.prog.show{display:block}
+.prog-label{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px}
+.prog-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#7c6aff;transition:width .4s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section{display:none}
+.section.on{display:block}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ph{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.03)}
+.ph-n{font-size:28px;font-weight:800;color:rgba(255,255,255,.08)}
+.ph-t{font-size:10px;color:rgba(255,255,255,.3);text-align:center;padding:0 8px}
+.spin{width:22px;height:22px;border:2px solid rgba(255,255,255,.1);border-top-color:#7c6aff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cb{padding:10px}
+.ct{font-size:11px;font-weight:600;margin-bottom:2px}
+.ce{font-size:10px;color:rgba(255,255,255,.4);margin-bottom:8px}
+.btn-one{width:100%;padding:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:rgba(255,255,255,.7);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-one:hover{background:rgba(255,255,255,.12)}
+.btn-one:disabled{opacity:.35;cursor:not-allowed}
+.btn-dl{width:100%;padding:7px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);border-radius:6px;color:#22c55e;font-size:11px;font-weight:700;cursor:pointer;margin-top:6px;text-decoration:none;display:block;text-align:center}
+.err{font-size:10px;color:#ef4444;margin-top:4px;line-height:1.4}
+.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:rgba(251,191,36,.9);margin-bottom:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>🎨 Generador de Imágenes</h1>
+<p class="sub">FLUX.1 (Hugging Face) · 6 clientes · 7 imágenes c/u · 42 total · Gratis</p>
+
+<div class="warn">⚠ Si una imagen tarda mucho, el modelo está cargando en HF. Espera 20 seg y reintenta.</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="stats">
+  <div class="stat">Generadas: <b id="cDone">0</b>/42</div>
+  <div class="stat">Tiempo aprox: <b id="cTime">0 min</b></div>
+</div>
+
+<button class="btn-all" id="btnAll" onclick="genAll()">⚡ Generar todas las imágenes del cliente activo (7)</button>
+
+<div class="prog" id="prog">
+  <div class="prog-label" id="progLabel">Generando...</div>
+  <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+</div>
+
+{% for client in clients %}
+<div class="section {% if loop.first %}on{% endif %}" id="sec_{{ client.id }}">
+  <div class="grid">
+    {% for post in client.posts %}
+    <div class="card" id="card_{{ client.id }}_{{ post.n }}">
+      <div class="ph" id="ph_{{ client.id }}_{{ post.n }}">
+        <div class="ph-n">{{ post.n }}</div>
+        <div class="ph-t">{{ post.title }}</div>
+      </div>
+      <div class="cb">
+        <div class="ct">{{ post.n }}. {{ post.title }}</div>
+        <div class="ce" id="em_{{ client.id }}_{{ post.n }}">Pendiente</div>
+        <button class="btn-one" id="btn_{{ client.id }}_{{ post.n }}"
+          onclick="genOne('{{ client.id }}', {{ post.n }})">✦ Generar</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<script>
+const CLIENTS = {{ clients | tojson }};
+let activeId = CLIENTS[0].id;
+let generated = {};
+let totalDone = 0;
+let totalSecs = 0;
+
+const tabs = document.getElementById('tabs');
+CLIENTS.forEach((c, i) => {
+  const t = document.createElement('button');
+  t.className = 'tab' + (i === 0 ? ' on' : '');
+  t.textContent = c.name;
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById('sec_' + c.id).classList.add('on');
+    activeId = c.id;
+  };
+  tabs.appendChild(t);
+});
+
+async function genOne(clientId, postN) {
+  const key = clientId + '_' + postN;
+  const btn = document.getElementById('btn_' + key);
+  const ph = document.getElementById('ph_' + key);
+  const em = document.getElementById('em_' + key);
+  const card = document.getElementById('card_' + key);
+
+  btn.disabled = true;
+  btn.textContent = 'Generando...';
+  ph.innerHTML = '<div class="spin"></div><div class="ph-t">FLUX.1 trabajando (~20 seg)...</div>';
+
+  const t0 = Date.now();
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({client_id: clientId, post_n: postN})
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    const img = document.createElement('img');
+    img.src = 'data:image/jpeg;base64,' + data.image_b64;
+    img.alt = 'Imagen generada';
+    card.replaceChild(img, ph);
+    generated[key] = data.image_b64;
+
+    totalDone++;
+    totalSecs += (Date.now() - t0) / 1000;
+    document.getElementById('cDone').textContent = totalDone;
+    document.getElementById('cTime').textContent = Math.round(totalSecs / 60) + ' min';
+
+    em.textContent = '✓ Lista en ' + ((Date.now()-t0)/1000).toFixed(0) + 's';
+    em.style.color = '#22c55e';
+
+    const dl = document.createElement('a');
+    dl.className = 'btn-dl';
+    dl.textContent = '⬇ Descargar';
+    dl.href = 'data:image/png;base64,' + data.image_b64;
+    dl.download = clientId + '_img' + postN + '.png';
+    btn.parentNode.replaceChild(dl, btn);
+
+  } catch(e) {
+    ph.innerHTML = '<div class="ph-n" style="color:#ef4444">✗</div><div class="err">' + e.message.slice(0,100) + '</div>';
+    btn.disabled = false;
+    btn.textContent = 'Reintentar';
+    em.textContent = 'Error';
+    em.style.color = '#ef4444';
+  }
+}
+
+async function genAll() {
+  const btn = document.getElementById('btnAll');
+  const prog = document.getElementById('prog');
+  const label = document.getElementById('progLabel');
+  const fill = document.getElementById('progFill');
+
+  btn.disabled = true;
+  prog.classList.add('show');
+
+  const cl = CLIENTS.find(c => c.id === activeId);
+  for (let i = 0; i < cl.posts.length; i++) {
+    const p = cl.posts[i];
+    const key = activeId + '_' + p.n;
+    if (generated[key]) continue;
+    label.textContent = 'Generando ' + (i+1) + ' de ' + cl.posts.length + ': ' + p.title + '...';
+    fill.style.width = ((i / cl.posts.length) * 100) + '%';
+    await genOne(activeId, p.n);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+
+  fill.style.width = '100%';
+  label.textContent = '✓ ' + cl.name + ' completado';
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+[
+  {
+    "ts": "2026-06-12T01:44:13",
+    "analysis": "Prompts v2 guardados antes de rediseño total",
+    "prompts": [
+      {
+        "n": 1,
+        "prompt": "Dramatic overhead flat-lay food photography for charcoal rotisserie chicken restaurant. Perfectly golden whole roasted chicken dead-center on dark rough-hewn wood plank, steam wisps rising, glistening caramelized skin. Surrounded symmetrically: small bowl chipotle salsa, lime wedges, fresh cilantro sprigs, artisan wedge fries. Moody warm side lighting from left. Red-and-white lace tablecloth texture visible at edges. Text overlay bold white with red drop-shadow, TOP-LEFT inside frame minimum 40px from edges: large 'EL MEJOR POLLO DE NOGALES' — small red bold below: 'POLLOS A LA LENA'. CRITICAL: all text fully inside frame with 40px margin. Square 1:1."
+      },
+      {
+        "n": 2,
+        "prompt": "Dramatic wide-angle action shot for charcoal rotisserie chicken. Three whole golden chickens turning on metal rotisserie spit over glowing orange charcoal embers, real visible fire licking the sides, thick aromatic smoke rising in dramatic backlighting. Very dark background, ember glow as primary warm light source illuminating glistening skin. Text overlay bold white TOP center inside frame (min 40px from edges): 'SIN ATAJOS.' — white italic below: '— Solo carbon, tiempo y sazon.' Red-and-white lace texture strip at very bottom inside frame. CRITICAL: text fully inside frame. Square 1:1."
+      },
+      {
+        "n": 3,
+        "prompt": "Extreme close-up macro food photography. Ultra-crispy caramelized golden-brown chicken skin fills most of the frame — visible crackling bubbles, dark char marks, blistered texture. Beneath: juicy shredded tender meat with steam rising. Warm dramatic lighting from upper-right, ultra-shallow depth of field. Text overlay bold italic white on LEFT side inside frame (min 40px margin): 'La que piden' — very large bold white below: 'DOBLE' — white cursive small: '— y nadie nos dice por que'. CRITICAL: text inside frame with 40px margin. Square 1:1."
+      },
+      {
+        "n": 4,
+        "prompt": "Warm lifestyle food photography. Happy multi-generation family of four at a rustic wooden dining table — grandmother, couple, child — laughing and reaching for pieces of golden rotisserie chicken on red-and-white lace tablecloth, side dishes visible. Warm golden natural evening light from window, cozy home setting. Text overlay centered inside frame (min 40px from edges): five large orange stars at top center. White bold centered: '\"El mejor pollo que he probado. Siempre regreso con toda la familia.\"' — white italic small: '— Cliente frecuente, Nogales'. CRITICAL: all text inside frame with 40px margin. Square 1:1."
+      },
+      {
+        "n": 5,
+        "prompt": "Restaurant combo overhead photography. Complete family meal spread on red-and-white lace tablecloth: whole golden roasted chicken in center open container, surrounding containers with artisan wedge fries, grilled corn cob, coleslaw and chipotle salsa. Neatly composed flat lay, warm natural top light with golden tones. Bold white sans-serif text at TOP inside frame (min 40px from edges): red banner strip 'COMBO FAMILIAR COMPLETO' — white smaller below: 'Pollo + guarniciones + tortillas'. CRITICAL: all text inside frame with 40px margin. Square 1:1."
+      },
+      {
+        "n": 6,
+        "prompt": "Bold urgent promotional social media post. Dark crimson-red textured background, red-and-white lace pattern strip at bottom. TOP text inside frame (min 40px margin) white bold extra-large: 'HOY NO QUIERES COCINAR'. Large golden whole rotisserie chicken photo occupies center-right, warm dramatic lighting. Circular gold-red stamp seal center-left: bold dark 'SOLO HOY'. Large green WhatsApp icon + bold white 'Pide Hoy'. Lace strip at bottom inside frame. CRITICAL: all elements minimum 40px from frame edges. Square 1:1."
+      },
+      {
+        "n": 7,
+        "prompt": "Clean informational social media card. White background. Bold red full-width top banner: white bold large 'POLLOS A LA LENA'. Center: dramatic golden whole rotisserie chicken on dark wood slab floating on white background. Red bold centered text: 'FRESCA. SIEMPRE.' Red map pin icon + black bold: 'Nogales, Sonora'. Large green WhatsApp icon centered. Red-and-white lace strip as decorative bottom border inside frame. Small decorative chicken icon as accent. NO invented phone numbers or addresses. CRITICAL: all elements minimum 40px from frame edges. Square 1:1."
+      }
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(python -c \"import anthropic; print\\('OK', anthropic.__version__\\)\")",
+      "Bash(python *)",
+      "Bash(echo \"Server PID: $!\")",
+      "Bash(curl -s http://localhost:5000/)",
+      "Bash(curl -sv -X POST http://127.0.0.1:5000/upload-reference -F client_id=pensiones -F 'image=@/workspaces/imagegen/uploads/pensiones/ref_3.png;type=image/png')",
+      "Bash(python3 *)",
+      "Bash(pip show *)",
+      "Bash(python app.py)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/)",
+      "Bash(pkill -f \"python app.py\")",
+      "Bash(pip list *)",
+      "Bash(pkill -f \"python.*app.py\")",
+      "Bash(curl -s http://127.0.0.1:5000/)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/)",
+      "Bash(echo \"HTTP status: $\\(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/\\)\")",
+      "Bash(fc-list)",
+      "Bash(pkill -f \"flask\\\\|gunicorn\\\\|app.py\")",
+      "Bash(python3 app.py)"
+    ]
+  }
+}

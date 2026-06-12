@@ -1,0 +1,15 @@
+{
+  "claude_fable_5": {
+    "input_tokens": 99916,
+    "output_tokens": 23566
+  },
+  "claude_sonnet": {
+    "input_tokens": 45692,
+    "output_tokens": 10950
+  },
+  "images": {
+    "low": 63,
+    "medium": 4,
+    "high": 0
+  }
+}

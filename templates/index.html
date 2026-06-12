@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Imágenes · OpenAI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#09090d;color:#e8e8f0;font-family:system-ui,sans-serif;padding:20px 16px 60px;min-height:100vh}
+h1{font-size:20px;font-weight:700;margin-bottom:4px}
+.sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:24px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);transition:all .2s}
+.tab.on{background:#1a1a2e;color:#fff;border-color:rgba(255,255,255,.2)}
+.btn-all{width:100%;padding:12px;background:rgba(124,106,255,.15);border:1px solid rgba(124,106,255,.3);border-radius:10px;color:#7c6aff;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:6px;transition:all .2s}
+.btn-all:hover{background:rgba(124,106,255,.25)}
+.btn-all:disabled{opacity:.4;cursor:not-allowed}
+.btn-mega{width:100%;padding:14px;background:rgba(255,140,0,.15);border:1px solid rgba(255,140,0,.4);border-radius:10px;color:#ffaa33;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px;transition:all .2s}
+.btn-mega:hover{background:rgba(255,140,0,.25)}
+.btn-mega:disabled{opacity:.4;cursor:not-allowed}
+.progress{margin-bottom:20px;display:none}
+.progress.show{display:block}
+.prog-label{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:6px}
+.prog-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#7c6aff;border-radius:2px;transition:width .4s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section{display:none}
+.section.on{display:block}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:rgba(255,255,255,.03)}
+.placeholder{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.03)}
+.ph-num{font-size:28px;font-weight:800;color:rgba(255,255,255,.08)}
+.ph-txt{font-size:10px;color:rgba(255,255,255,.3);text-align:center;padding:0 8px}
+.spin{width:22px;height:22px;border:2px solid rgba(255,255,255,.1);border-top-color:#7c6aff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.card-body{padding:10px}
+.card-title{font-size:11px;font-weight:600;margin-bottom:2px}
+.card-em{font-size:10px;color:rgba(255,255,255,.4);margin-bottom:8px}
+.btn-one{width:100%;padding:9px;background:rgba(124,106,255,.18);border:1px solid rgba(124,106,255,.4);border-radius:6px;color:#a89fff;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-one:hover{background:rgba(124,106,255,.3);color:#fff}
+.btn-one:disabled{opacity:.35;cursor:not-allowed}
+.btn-dl{width:100%;padding:7px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);border-radius:6px;color:#22c55e;font-size:11px;font-weight:700;cursor:pointer;margin-top:6px;text-decoration:none;display:block;text-align:center;transition:all .2s}
+.btn-dl:hover{background:rgba(34,197,94,.2)}
+.btn-regen{width:100%;padding:6px;background:rgba(124,106,255,.08);border:1px solid rgba(124,106,255,.2);border-radius:6px;color:rgba(160,143,255,.7);font-size:10px;font-weight:600;cursor:pointer;margin-top:5px;transition:all .2s}
+.btn-regen:hover{background:rgba(124,106,255,.18);color:#a89fff}
+.phase-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-bottom:5px}
+.err{font-size:10px;color:#ef4444;margin-top:4px;line-height:1.4}
+.stats{display:flex;gap:6px;margin-bottom:10px;font-size:11px;color:rgba(255,255,255,.4);flex-wrap:wrap}
+.stats span{background:rgba(255,255,255,.06);padding:3px 8px;border-radius:4px}
+.stats b{color:#22c55e}
+.credits-widget{display:flex;align-items:center;gap:6px;margin-bottom:12px;padding:8px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;font-size:11px;flex-wrap:wrap}
+.credits-label{color:rgba(255,255,255,.4)}
+.credits-val{font-weight:700;color:#22c55e}
+.credits-used{color:rgba(255,255,255,.35)}
+.credits-err{color:rgba(255,255,255,.3);font-style:italic}
+.credits-refresh{background:transparent;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:11px;padding:0 4px}
+.credits-refresh:hover{color:#fff}
+/* Quality selector */
+.quality-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.quality-label{font-size:11px;color:rgba(255,255,255,.4)}
+.quality-opts{display:flex;gap:4px}
+.q-btn{padding:5px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.45);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.q-btn:hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7)}
+.q-btn.on{background:rgba(124,106,255,.2);border-color:rgba(124,106,255,.5);color:#a89fff}
+.q-cost{font-size:10px;color:rgba(255,255,255,.3);margin-left:2px}
+
+/* Prompt editor */
+.prompt-toggle{width:100%;padding:5px 7px;background:transparent;border:1px solid rgba(255,255,255,.07);border-radius:6px;color:rgba(255,255,255,.4);font-size:10px;cursor:pointer;text-align:left;margin-bottom:6px;transition:all .2s}
+.prompt-toggle:hover{border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}
+.prompt-box{display:none;margin-bottom:8px}
+.prompt-box.open{display:block}
+.prompt-textarea{width:100%;padding:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#e8e8f0;font-size:10px;line-height:1.5;resize:vertical;min-height:80px;font-family:system-ui,sans-serif}
+.prompt-textarea:focus{outline:none;border-color:rgba(124,106,255,.4)}
+.prompt-actions{display:flex;gap:5px;margin-top:5px}
+.btn-claude{flex:1;padding:6px 4px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.25);border-radius:6px;color:#eab308;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-claude:hover{background:rgba(234,179,8,.2)}
+.btn-claude:disabled{opacity:.35;cursor:not-allowed}
+.btn-use{flex:1;padding:6px 4px;background:rgba(124,106,255,.12);border:1px solid rgba(124,106,255,.25);border-radius:6px;color:#7c6aff;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-use:hover{background:rgba(124,106,255,.2)}
+.claude-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);color:#eab308;margin-bottom:12px}
+.claude-badge.off{color:rgba(255,255,255,.3);border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.claude-status{font-size:10px;color:rgba(255,255,255,.4);margin-top:4px;font-style:italic}
+
+/* Reference images */
+.ref-section{margin-bottom:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
+.ref-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:pointer;user-select:none}
+.ref-title{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:6px}
+.ref-count{font-size:10px;background:rgba(124,106,255,.2);color:#a89fff;padding:1px 6px;border-radius:4px}
+.ref-body{padding:10px 12px 12px;display:none}
+.ref-body.open{display:block}
+.drop-zone{border:2px dashed rgba(255,255,255,.12);border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.drop-zone:hover,.drop-zone.drag{border-color:rgba(124,106,255,.5);background:rgba(124,106,255,.06)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-txt{font-size:11px;color:rgba(255,255,255,.35);pointer-events:none}
+.drop-txt b{color:rgba(124,106,255,.8)}
+.ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.ref-thumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.ref-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ref-thumb-del{position:absolute;top:3px;right:3px;width:18px;height:18px;background:rgba(0,0,0,.7);border:none;border-radius:50%;color:#ef4444;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.ref-active{font-size:10px;color:#a89fff;margin-top:6px;display:none}
+.ref-active.show{display:block}
+.btn-analyze{width:100%;padding:9px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.3);border-radius:8px;color:#eab308;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;transition:all .2s;display:none}
+.btn-analyze.show{display:block}
+.btn-analyze:hover{background:rgba(234,179,8,.22)}
+.btn-analyze:disabled{opacity:.4;cursor:not-allowed}
+.analyze-status{font-size:10px;color:rgba(255,255,255,.4);margin-top:5px;font-style:italic;display:none}
+.analyze-status.show{display:block}
+.analysis-result{font-size:10px;color:#a89fff;background:rgba(124,106,255,.08);border:1px solid rgba(124,106,255,.15);border-radius:6px;padding:8px;margin-top:8px;line-height:1.5;display:none}
+.analysis-result.show{display:block}
+</style>
+</head>
+<body>
+<h1>Generador de Imágenes</h1>
+<p class="sub" id="subtitle">OpenAI gpt-image-1 · cargando...</p>
+
+{% if anthropic_ready %}
+<div class="claude-badge">✦ Claude conectado — mejora de prompts activa</div>
+{% else %}
+<div class="claude-badge off">✦ Claude desconectado — agrega ANTHROPIC_API_KEY en .env para activar</div>
+{% endif %}
+
+<div class="tabs" id="tabs"></div>
+
+<!-- Créditos OpenAI -->
+<div class="credits-widget">
+  <span class="credits-label">Costo sesión:</span>
+  <span id="creditsVal" class="credits-err">cargando...</span>
+  <button class="credits-refresh" onclick="loadCredits()" title="Actualizar">↺</button>
+</div>
+
+<!-- Calidad de generación -->
+<div class="quality-bar">
+  <span class="quality-label">Calidad:</span>
+  <div class="quality-opts">
+    <button class="q-btn on" data-q="low"    onclick="setQuality('low')">Baja <span class="q-cost">$0.011</span></button>
+    <button class="q-btn"    data-q="medium" onclick="setQuality('medium')">Media <span class="q-cost">$0.042</span></button>
+    <button class="q-btn"    data-q="high"   onclick="setQuality('high')">Alta <span class="q-cost">$0.167</span></button>
+  </div>
+</div>
+
+<div class="stats"><span>Generadas: <b id="countDone">0</b>/42</span><span>Completado: <b id="countPct">0%</b></span></div>
+
+<button class="btn-mega" id="btnMega" onclick="genTodos()">Generar TODO — todos los clientes · <span id="costMega"></span></button>
+<button class="btn-all" id="btnAll" onclick="genAll()">Generar cliente activo · <span id="costClient"></span></button>
+
+<div class="progress" id="prog">
+  <div class="prog-label" id="progLabel">Generando...</div>
+  <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+</div>
+
+{% for client in clients %}
+<div class="section {% if loop.first %}on{% endif %}" id="sec_{{ client.id }}">
+
+  <!-- Imágenes de referencia -->
+  <div class="ref-section">
+    <div class="ref-header" onclick="toggleRef('{{ client.id }}')">
+      <div class="ref-title">
+        Imágenes de referencia
+        <span class="ref-count" id="refcount_{{ client.id }}">0</span>
+      </div>
+      <span style="font-size:10px;color:rgba(255,255,255,.3)" id="refchev_{{ client.id }}">▼</span>
+    </div>
+    <div class="ref-body" id="refbody_{{ client.id }}">
+      <div class="drop-zone" id="drop_{{ client.id }}"
+           ondragover="onDrag(event,'{{ client.id }}')"
+           ondragleave="offDrag('{{ client.id }}')"
+           ondrop="onDrop(event,'{{ client.id }}')">
+        <input type="file" accept="image/png,image/jpeg,image/webp" multiple
+               onchange="uploadFiles(event,'{{ client.id }}')">
+        <div class="drop-txt">Arrastra fotos aquí o <b>haz clic para seleccionar</b><br>PNG · JPG · WEBP</div>
+      </div>
+      <div class="ref-grid" id="refgrid_{{ client.id }}"></div>
+      <div class="ref-active" id="refactive_{{ client.id }}">
+        ✦ La primera imagen de referencia se usará al generar
+      </div>
+      {% if anthropic_ready %}
+      <button class="btn-analyze" id="btnanalyze_{{ client.id }}"
+        onclick="analyzeRefs('{{ client.id }}')">
+        ✦ Analizar con Claude y actualizar prompts
+      </button>
+      {% endif %}
+      <div class="analyze-status" id="analyzestatus_{{ client.id }}"></div>
+      <div class="analysis-result" id="analysisresult_{{ client.id }}"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    {% for post in client.posts %}
+    <div class="card" id="card_{{ client.id }}_{{ post.n }}">
+      <div class="placeholder" id="ph_{{ client.id }}_{{ post.n }}">
+        <div class="ph-num">{{ post.n }}</div>
+        <div class="ph-txt">{{ post.title }}</div>
+      </div>
+      <div class="card-body">
+        <div id="phase_{{ client.id }}_{{ post.n }}" class="phase-badge"></div>
+        <div class="card-title">{{ post.n }}. {{ post.title }}</div>
+        <div class="card-em" id="em_{{ client.id }}_{{ post.n }}">Pendiente</div>
+
+        <button class="prompt-toggle" onclick="togglePrompt('{{ client.id }}', {{ post.n }})">
+          Ver / editar prompt
+        </button>
+        <div class="prompt-box" id="pbox_{{ client.id }}_{{ post.n }}">
+          <textarea class="prompt-textarea" id="ptxt_{{ client.id }}_{{ post.n }}"
+            data-original="{{ post.prompt }}">{{ post.prompt }}</textarea>
+          <div class="prompt-actions">
+            {% if anthropic_ready %}
+            <button class="btn-claude" onclick="enhancePrompt('{{ client.id }}', {{ post.n }}, '{{ post.title | replace("'","") }}', '{{ client.name | replace("'","") }}')"
+              id="bce_{{ client.id }}_{{ post.n }}">✦ Mejorar con Claude</button>
+            {% else %}
+            <button class="btn-claude" disabled title="Agrega ANTHROPIC_API_KEY en .env">✦ Claude (inactivo)</button>
+            {% endif %}
+            <button class="btn-use" onclick="genWithPrompt('{{ client.id }}', {{ post.n }})">Generar con este</button>
+          </div>
+          <div class="claude-status" id="cs_{{ client.id }}_{{ post.n }}"></div>
+        </div>
+
+        <button class="btn-one" id="btn_{{ client.id }}_{{ post.n }}"
+          onclick="genOne('{{ client.id }}', {{ post.n }})">▶ Generar imagen</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<script>
+const CLIENTS = {{ clients | tojson }};
+let activeId = CLIENTS[0].id;
+let generated = {};
+let totalDone = 0;
+let currentQuality = 'low';
+
+// --- Calidad ---
+function setQuality(q) {
+  currentQuality = q;
+  document.querySelectorAll('.q-btn').forEach(b => {
+    b.classList.toggle('on', b.dataset.q === q);
+  });
+  updateCostWidget();
+}
+
+// --- Costos por calidad (USD) ---
+const QUALITY_COST = { low: 0.011, medium: 0.042, high: 0.167 };
+let sessionCost = 0;
+let sessionImages = 0;
+
+function updateCostWidget() {
+  const price = QUALITY_COST[currentQuality];
+  const total = CLIENTS.reduce((s, c) => s + c.posts.length, 0);
+  const pendingTotal = total - Object.keys(generated).length;
+  const estimado = pendingTotal * price;
+
+  // widget principal
+  const el = document.getElementById('creditsVal');
+  el.className = '';
+  el.innerHTML =
+    `<span class="credits-val">~$${estimado.toFixed(2)} USD</span>`
+    + ` <span class="credits-used">estimado (${pendingTotal} pendientes × $${price.toFixed(3)})</span>`
+    + (sessionCost > 0
+      ? ` · <span style="color:#a89fff">gastado: $${sessionCost.toFixed(3)}</span>`
+      : '');
+
+  // botón mega
+  const megaSpan = document.getElementById('costMega');
+  if (megaSpan) megaSpan.textContent = `~$${estimado.toFixed(2)}`;
+
+  // botón cliente activo
+  const cl = CLIENTS.find(c => c.id === activeId);
+  if (cl) {
+    const doneCl = cl.posts.filter(p => generated[cl.id + '_' + p.n]).length;
+    const pendingCl = cl.posts.length - doneCl;
+    const costCl = pendingCl * price;
+    const clientSpan = document.getElementById('costClient');
+    if (clientSpan) clientSpan.textContent = `${cl.name} (${pendingCl}) · ~$${costCl.toFixed(2)}`;
+  }
+}
+
+function loadCredits() { updateCostWidget(); }
+updateCostWidget();
+
+const PHASES = [
+  {label: '1 · Conciencia',   bg: 'rgba(239,68,68,.15)',    color: '#f87171'},
+  {label: '2 · Interés',      bg: 'rgba(249,115,22,.15)',   color: '#fb923c'},
+  {label: '3 · Consideración',bg: 'rgba(234,179,8,.15)',    color: '#facc15'},
+  {label: '4 · Confianza',    bg: 'rgba(34,197,94,.15)',    color: '#4ade80'},
+  {label: '5 · Deseo',        bg: 'rgba(20,184,166,.15)',   color: '#2dd4bf'},
+  {label: '6 · Intención',    bg: 'rgba(99,102,241,.15)',   color: '#818cf8'},
+  {label: '7 · Acción',       bg: 'rgba(124,106,255,.2)',   color: '#a89fff'},
+];
+
+CLIENTS.forEach(c => {
+  c.posts.forEach(p => {
+    const ph = PHASES[p.n - 1];
+    if (!ph) return;
+    const el = document.getElementById('phase_' + c.id + '_' + p.n);
+    if (el) {
+      el.textContent = ph.label;
+      el.style.background = ph.bg;
+      el.style.color = ph.color;
+    }
+  });
+});
+
+const tabs = document.getElementById('tabs');
+CLIENTS.forEach((c, i) => {
+  const t = document.createElement('button');
+  t.className = 'tab' + (i === 0 ? ' on' : '');
+  t.textContent = c.name;
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById('sec_' + c.id).classList.add('on');
+    activeId = c.id;
+    updateCostWidget();
+  };
+  tabs.appendChild(t);
+});
+
+function togglePrompt(clientId, postN) {
+  const key = clientId + '_' + postN;
+  const box = document.getElementById('pbox_' + key);
+  box.classList.toggle('open');
+}
+
+async function enhancePrompt(clientId, postN, title, clientName) {
+  const key = clientId + '_' + postN;
+  const ta = document.getElementById('ptxt_' + key);
+  const btn = document.getElementById('bce_' + key);
+  const status = document.getElementById('cs_' + key);
+
+  btn.disabled = true;
+  btn.textContent = '✦ Mejorando...';
+  status.textContent = 'Claude está mejorando el prompt...';
+
+  try {
+    const res = await fetch('/enhance-prompt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        prompt: ta.value,
+        title: title,
+        client_name: clientName
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    ta.value = data.enhanced_prompt;
+    status.textContent = '✓ Prompt mejorado por Claude';
+    status.style.color = '#eab308';
+  } catch(e) {
+    status.textContent = 'Error: ' + e.message.slice(0, 80);
+    status.style.color = '#ef4444';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✦ Mejorar con Claude';
+  }
+}
+
+async function genWithPrompt(clientId, postN) {
+  const key = clientId + '_' + postN;
+  const ta = document.getElementById('ptxt_' + key);
+  await genOne(clientId, postN, ta.value);
+}
+
+async function genOne(clientId, postN, customPrompt) {
+  const key = clientId + '_' + postN;
+  const btn = document.getElementById('btn_' + key);
+  const ph = document.getElementById('ph_' + key);
+  const em = document.getElementById('em_' + key);
+  if (!ph || !btn) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Generando...';
+  ph.innerHTML = '<div class="spin"></div><div class="ph-txt">Generando con OpenAI...</div>';
+
+  try {
+    const body = {client_id: clientId, post_n: postN, quality: currentQuality};
+    if (customPrompt) body.prompt = customPrompt;
+
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    const src = "data:image/png;base64," + data.image_b64;
+    generated[key] = src;
+    totalDone++;
+    document.getElementById('countDone').textContent = totalDone;
+    document.getElementById('countPct').textContent = Math.round((totalDone/totalImgs)*100) + '%';
+
+    const card = document.getElementById('card_' + key);
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Imagen generada';
+    card.replaceChild(img, ph);
+
+    sessionCost += QUALITY_COST[currentQuality];
+    sessionImages++;
+    updateCostWidget();
+    em.textContent = '✓ Generada';
+    em.style.color = '#22c55e';
+
+    const wrap = document.createElement('div');
+    const dl = document.createElement('a');
+    dl.className = 'btn-dl';
+    dl.href = src;
+    dl.download = clientId + '_' + postN + '.png';
+    dl.textContent = 'Descargar';
+    wrap.appendChild(dl);
+
+    const regen = document.createElement('button');
+    regen.className = 'btn-regen';
+    regen.textContent = '↺ Regenerar';
+    regen.onclick = () => {
+      delete generated[key];
+      totalDone = Math.max(0, totalDone - 1);
+      document.getElementById('countDone').textContent = totalDone;
+      document.getElementById('countPct').textContent = Math.round((totalDone/totalImgs)*100) + '%';
+      const card = document.getElementById('card_' + key);
+      const newPh = document.createElement('div');
+      newPh.className = 'placeholder';
+      newPh.id = 'ph_' + key;
+      newPh.innerHTML = '<div class="ph-num">' + postN + '</div>';
+      card.replaceChild(newPh, card.querySelector('img'));
+      const newBtn = document.createElement('button');
+      newBtn.className = 'btn-one';
+      newBtn.id = 'btn_' + key;
+      newBtn.textContent = '▶ Generar imagen';
+      newBtn.onclick = () => genOne(clientId, postN);
+      wrap.replaceWith(newBtn);
+      em.textContent = 'Pendiente';
+      em.style.color = '';
+    };
+    wrap.appendChild(regen);
+    btn.replaceWith(wrap);
+  } catch(e) {
+    ph.innerHTML = '<div class="ph-num" style="color:#ef4444">✗</div><div class="err">' + e.message.slice(0,100) + '</div>';
+    btn.disabled = false;
+    btn.textContent = 'Reintentar';
+  }
+}
+
+async function genAll() {
+  const btn = document.getElementById('btnAll');
+  const prog = document.getElementById('prog');
+  const label = document.getElementById('progLabel');
+  const fill = document.getElementById('progFill');
+  btn.disabled = true;
+  prog.classList.add('show');
+  const cl = CLIENTS.find(c => c.id === activeId);
+  for (let i = 0; i < cl.posts.length; i++) {
+    const p = cl.posts[i];
+    const key = activeId + '_' + p.n;
+    if (generated[key]) continue;
+    label.textContent = 'Generando ' + (i+1) + ' de ' + cl.posts.length + ': ' + p.title + '...';
+    fill.style.width = ((i / cl.posts.length) * 100) + '%';
+    await genOne(activeId, p.n);
+    await new Promise(r => setTimeout(r, 500));
+  }
+  fill.style.width = '100%';
+  label.textContent = 'Listo — ' + cl.name;
+  btn.disabled = false;
+}
+
+// --- Reference images ---
+function toggleRef(clientId) {
+  const body = document.getElementById('refbody_' + clientId);
+  const chev = document.getElementById('refchev_' + clientId);
+  const open = body.classList.toggle('open');
+  chev.textContent = open ? '▲' : '▼';
+}
+
+function onDrag(e, clientId) {
+  e.preventDefault();
+  document.getElementById('drop_' + clientId).classList.add('drag');
+}
+function offDrag(clientId) {
+  document.getElementById('drop_' + clientId).classList.remove('drag');
+}
+function onDrop(e, clientId) {
+  e.preventDefault();
+  offDrag(clientId);
+  uploadFileList(e.dataTransfer.files, clientId);
+}
+function uploadFiles(e, clientId) {
+  uploadFileList(e.target.files, clientId);
+}
+async function uploadFileList(files, clientId) {
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append('client_id', clientId);
+    fd.append('image', file);
+    try {
+      const res = await fetch('/upload-reference', {method:'POST', body: fd});
+      if (!res.ok) { alert('Error al subir: HTTP ' + res.status); continue; }
+      const text = await res.text();
+      if (!text) { alert('Error al subir: respuesta vacía del servidor'); continue; }
+      const data = JSON.parse(text);
+      if (data.error) { alert(data.error); continue; }
+      addRefThumb(clientId, data.filename, data.url);
+    } catch(e) { alert('Error al subir: ' + e.message); }
+  }
+}
+function addRefThumb(clientId, filename, url) {
+  const grid = document.getElementById('refgrid_' + clientId);
+  const count = document.getElementById('refcount_' + clientId);
+  const active = document.getElementById('refactive_' + clientId);
+  const btnAnalyze = document.getElementById('btnanalyze_' + clientId);
+
+  const thumb = document.createElement('div');
+  thumb.className = 'ref-thumb';
+  thumb.id = 'thumb_' + clientId + '_' + filename;
+  thumb.innerHTML = `<img src="${url}" alt="ref">
+    <button class="ref-thumb-del" onclick="deleteRef('${clientId}','${filename}')">×</button>`;
+  grid.appendChild(thumb);
+
+  const n = parseInt(count.textContent || '0') + 1;
+  count.textContent = n;
+  active.classList.add('show');
+  if (btnAnalyze) btnAnalyze.classList.add('show');
+}
+
+async function analyzeRefs(clientId) {
+  const btn = document.getElementById('btnanalyze_' + clientId);
+  const status = document.getElementById('analyzestatus_' + clientId);
+  const result = document.getElementById('analysisresult_' + clientId);
+
+  btn.disabled = true;
+  btn.textContent = '✦ Analizando imágenes...';
+  status.textContent = 'Claude está analizando las referencias y reescribiendo los prompts...';
+  status.classList.add('show');
+  result.classList.remove('show');
+
+  try {
+    const res = await fetch('/analyze-references', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({client_id: clientId})
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    // Update all prompt textareas
+    data.prompts.forEach(p => {
+      const ta = document.getElementById('ptxt_' + clientId + '_' + p.n);
+      if (ta) {
+        ta.value = p.prompt;
+        // Highlight updated textarea briefly
+        ta.style.borderColor = 'rgba(234,179,8,.6)';
+        setTimeout(() => ta.style.borderColor = '', 2000);
+      }
+    });
+
+    result.textContent = '✦ Estilo detectado: ' + data.analysis;
+    result.classList.add('show');
+    const ver = data._history_version;
+    const verTxt = ver > 1
+      ? ` · versión #${ver} del historial (evitando los ${ver-1} sets anteriores, sin repetir conceptos)`
+      : ` · guardado como versión #1 del historial`;
+    status.textContent = '✓ ' + data.prompts.length + ' prompts actualizados con el estilo de tus referencias' + verTxt;
+    status.style.color = '#eab308';
+  } catch(e) {
+    status.textContent = 'Error: ' + e.message.slice(0, 100);
+    status.style.color = '#ef4444';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✦ Analizar con Claude y actualizar prompts';
+  }
+}
+async function deleteRef(clientId, filename) {
+  await fetch('/delete-reference', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({client_id: clientId, filename: filename})
+  });
+  const thumb = document.getElementById('thumb_' + clientId + '_' + filename);
+  if (thumb) thumb.remove();
+  const count = document.getElementById('refcount_' + clientId);
+  const n = Math.max(0, parseInt(count.textContent || '0') - 1);
+  count.textContent = n;
+  if (n === 0) {
+    document.getElementById('refactive_' + clientId).classList.remove('show');
+    const btnA = document.getElementById('btnanalyze_' + clientId);
+    if (btnA) btnA.classList.remove('show');
+    document.getElementById('analysisresult_' + clientId).classList.remove('show');
+  }
+}
+async function loadRefs(clientId) {
+  try {
+    const res = await fetch('/references/' + clientId);
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    data.files.forEach(f => addRefThumb(clientId, f.filename, f.url));
+  } catch(e) { console.warn('loadRefs', clientId, e.message); }
+}
+CLIENTS.forEach(c => loadRefs(c.id));
+
+// Update subtitle dynamically
+const totalImgs = CLIENTS.reduce((s, c) => s + c.posts.length, 0);
+document.getElementById('subtitle').textContent =
+  `OpenAI gpt-image-1 · ${CLIENTS.length} clientes · 7 imágenes c/u · ${totalImgs} total`;
+document.getElementById('countPct').parentElement.innerHTML =
+  `<span>Generadas: <b id="countDone">0</b>/${totalImgs}</span><span>Completado: <b id="countPct">0%</b></span>`;
+// ---
+
+async function genTodos() {
+  const btn = document.getElementById('btnMega');
+  const btnAll = document.getElementById('btnAll');
+  const prog = document.getElementById('prog');
+  const label = document.getElementById('progLabel');
+  const fill = document.getElementById('progFill');
+  btn.disabled = true;
+  btnAll.disabled = true;
+  prog.classList.add('show');
+
+  let total = 0;
+  CLIENTS.forEach(c => total += c.posts.length);
+  let done = 0;
+
+  for (const cl of CLIENTS) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('on'));
+    const tabEl = Array.from(document.querySelectorAll('.tab')).find(t => t.textContent === cl.name);
+    if (tabEl) tabEl.classList.add('on');
+    document.getElementById('sec_' + cl.id).classList.add('on');
+    activeId = cl.id;
+
+    for (const p of cl.posts) {
+      const key = cl.id + '_' + p.n;
+      if (generated[key]) { done++; continue; }
+      label.textContent = cl.name + ' — ' + p.title + ' (' + (done+1) + '/' + total + ')';
+      fill.style.width = ((done / total) * 100) + '%';
+      await genOne(cl.id, p.n);
+      done++;
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+
+  fill.style.width = '100%';
+  label.textContent = 'Todas las imágenes generadas (' + total + ')';
+  btn.disabled = false;
+  btnAll.disabled = false;
+}
+</script>
+</body>
+</html>
